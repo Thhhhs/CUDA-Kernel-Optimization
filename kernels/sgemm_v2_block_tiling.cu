@@ -1,11 +1,13 @@
-template <int BM, int BN, int BK, int BLOCK_SIZE>
+template <int BM, int BN, int BK, int C_BLOCK_X, int C_BLOCK_Y>
 __global__ void sgemm_block_tiling(float* A, float* B, float* C,int M, int N, int K) {
     __shared__ float As[BM][BK];
     __shared__ float Bs[BK][BN];
 
     int row0 = blockIdx.y * BM;
     int col0 = blockIdx.x * BN;
-    int tid = threadIdx.y * blockDim.x + threadIdx.x;;
+    int tid = threadIdx.y * blockDim.x + threadIdx.x;
+
+    constexpr int BLOCK_SIZE = C_BLOCK_X * C_BLOCK_Y;
 
     // 加载 tileA 时的线程重排
     constexpr int A_BLOCK_X = BK;
@@ -20,8 +22,6 @@ __global__ void sgemm_block_tiling(float* A, float* B, float* C,int M, int N, in
     int b_thread_y = tid / B_BLOCK_X;
 
     // 计算 tileC 时的线程排布
-    constexpr int C_BLOCK_X = 16;
-    constexpr int C_BLOCK_Y = BLOCK_SIZE / C_BLOCK_X;
     int c_thread_x = tid % C_BLOCK_X;
     int c_thread_y = tid / C_BLOCK_X;
 
@@ -49,11 +49,32 @@ __global__ void sgemm_block_tiling(float* A, float* B, float* C,int M, int N, in
         // 外积方式计算 As × Bs
         #pragma unroll
         for (int p = 0; p < BK; p++) {
-            for (int i = 0; i < Tm; i++) {
+            float At[Tm];
+            float Bt[Tn];
+
+            // Shared Memory -> Register
+            #pragma unroll
+            for(int i = 0; i < Tm; i++)
+            {
                 int row = c_thread_y + i * C_BLOCK_Y;
-                for (int j = 0; j < Tn; j++) {
-                    int col = c_thread_x + j * C_BLOCK_X;
-                    Ct[i][j] += As[row][p] * Bs[p][col];
+                At[i] = As[row][p];
+            }
+
+            #pragma unroll
+            for(int j = 0; j < Tn; j++)
+            {
+                int col = c_thread_x + j * C_BLOCK_X;
+                Bt[j] = Bs[p][col];
+            }
+
+            // Register 外积计算
+            #pragma unroll
+            for(int i = 0; i < Tm; i++)
+            {
+                #pragma unroll
+                for(int j = 0; j < Tn; j++)
+                {
+                    Ct[i][j] += At[i] * Bt[j];
                 }
             }
         }
