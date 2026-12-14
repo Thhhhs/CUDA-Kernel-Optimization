@@ -1,6 +1,6 @@
 #include <cuda_runtime.h>
 
-__global__ void sgemm_naive(const float* A, const float* B, float* C,int M, int N, int K)
+__global__ void sgemm_native(const float* A, const float* B, float* C,int M, int N, int K)
 {
     int row = threadIdx.y + blockDim.y * blockIdx.y;
     int col = threadIdx.x + blockDim.x * blockIdx.x;
@@ -13,7 +13,6 @@ __global__ void sgemm_naive(const float* A, const float* B, float* C,int M, int 
         {
             sum += A[row*K + k] * B[k*N + col];
         }
-
         C[row*N + col] = sum;
     }
 }
