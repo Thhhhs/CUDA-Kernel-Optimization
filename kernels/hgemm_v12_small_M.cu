@@ -5,7 +5,7 @@
 #include "hgemm_v10_swizzle.cu"
 
 // 行主序 C[M,N] = A[M,K] * B[K,N]，FP16 输入，FP32 累加和输出。
-namespace v115 {
+namespace v12 {
 
 __device__ __forceinline__ float warp_sum(float x) {
     #pragma unroll
@@ -14,9 +14,8 @@ __device__ __forceinline__ float warp_sum(float x) {
     return x;
 }
 
-// V11.1  K 很短时，每个线程计算一列，相邻线程读取 B 的相邻列。
-__global__ void gemv_naive(const half* __restrict__ A, const half* __restrict__ B,
-                           float* __restrict__ C, int M, int N, int K) {
+// K 很短时，每个线程计算一列，相邻线程读取 B 的相邻列。
+__global__ void gemv_naive(const half* __restrict__ A, const half* __restrict__ B, float* __restrict__ C, int M, int N, int K) {
     const int col = blockIdx.x * blockDim.x + threadIdx.x;
     if (col >= N) return;
 
@@ -26,9 +25,8 @@ __global__ void gemv_naive(const half* __restrict__ A, const half* __restrict__ 
     C[col] = sum;
 }
 
-// V11.2  block=(32,4)，每个 warp 计算一列，沿 K 分工。
-__global__ void gemv_warp(const half* __restrict__ A, const half* __restrict__ B,
-                          float* __restrict__ C, int M, int N, int K) {
+// block=(32,4)，每个 warp 计算一列，沿 K 分工
+__global__ void gemv_warp(const half* __restrict__ A, const half* __restrict__ B, float* __restrict__ C, int M, int N, int K) {
     const int lane = threadIdx.x;
     const int col = blockIdx.x * blockDim.y + threadIdx.y;
     if (col >= N) return;  // 整个 warp 一起退出
@@ -40,9 +38,8 @@ __global__ void gemv_warp(const half* __restrict__ A, const half* __restrict__ B
     if (lane == 0) C[col] = sum;
 }
 
-// V11.3  B 的连续维是 N。每个 lane 一次读取同一行的 8 个 half。
-__global__ void gemv_vec(const half* __restrict__ A, const half* __restrict__ B,
-                         float* __restrict__ C, int M, int N, int K) {
+// B 的连续维是 N每个 lane 一次读取同一行的 8 个 half
+__global__ void gemv_vec(const half* __restrict__ A, const half* __restrict__ B, float* __restrict__ C, int M, int N, int K) {
     const int lane = threadIdx.x;
     const int col = (blockIdx.x * blockDim.y + threadIdx.y) * 8;
     if (col >= N) return;
@@ -67,10 +64,9 @@ __global__ void gemv_vec(const half* __restrict__ A, const half* __restrict__ B,
     }
 }
 
-// V11.4  每个线程负责同一列的 RM 行，B[k,col] 只读一次。
+// 每个线程负责同一列的 RM 行，B[k,col] 只读一次
 template <int RM>
-__global__ void gemm_small_m(const half* __restrict__ A, const half* __restrict__ B,
-                             float* __restrict__ C, int M, int N, int K) {
+__global__ void gemm_small_m(const half* __restrict__ A, const half* __restrict__ B, float* __restrict__ C, int M, int N, int K) {
     const int col = blockIdx.x * blockDim.x + threadIdx.x;
     const int row = blockIdx.y * RM;
     if (col >= N) return;
@@ -96,12 +92,12 @@ struct Launch {
     int bm, bn, bk;
 };
 
-} // namespace v115
+} // namespace v12
 
-// V11.5  在 CPU 端选择一次，计时循环直接启动选好的 kernel。
-// 输入来自 cudaMalloc，N 是 8 的倍数时 B 的每一行都保持 16 B 对齐。
-inline v115::Launch gemm_dispatch(int M, int N, int K) {
-    using namespace v115;
+// 在 CPU 端选择一次，计时循环直接启动选好的 kernel
+// 输入来自 cudaMalloc，N 是 8 的倍数时 B 的每一行都保持 16 B 对齐
+inline v12::Launch gemm_small_m(int M, int N, int K) {
+    using namespace v12;
     if (M == 1) {
         if (K < 32)
             return {gemv_naive, "gemv_naive", dim3(128), 1, 128, 1};
