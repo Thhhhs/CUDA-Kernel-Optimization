@@ -4,9 +4,6 @@
 #include <mma.h>
 #include <type_traits>
 
-// V13  无 Bias 的 SwiGLU MLP，所有矩阵均为行主序，权重按 [输出维, 输入维] 存储。
-// H[M,N] = SiLU(X[M,K] * Wgate[N,K]^T) * (X[M,K] * Wup[N,K]^T)  （逐元素乘）
-// Y[M,K] = H[M,N] * Wdown[K,N]^T。两次投影均用 FP32 累加，仅 H 舍入到 FP16。
 namespace v13 {
 
 __device__ __forceinline__ float swiglu(float gate, float up) {
@@ -20,11 +17,11 @@ __device__ __forceinline__ float warp_sum(float x) {
     return x;
 }
 
-// Fused=true 同时计算 Gate 和 Up，false 只计算 Down，编译时去掉第二组权重。
+// Fused=true 同时计算 Gate 和 Up，false 只计算 Down，编译时去掉第二组权重
 template <bool Fused>
 using Output = std::conditional_t<Fused, half, float>;
 
-// 小 M 或尺寸不对齐时，一个 warp 负责同一列的 RM 行，lane 沿 K 连续读权重。
+// 小 M 或尺寸不对齐时，一个 warp 负责同一列的 RM 行，lane 沿 K 连续读权重
 template <bool Fused, int RM>
 __global__ void swiglu_warp(const half* __restrict__ X, const half* __restrict__ W,
                             const half* __restrict__ Wup, Output<Fused>* __restrict__ C,
@@ -62,7 +59,7 @@ __global__ void swiglu_warp(const half* __restrict__ X, const half* __restrict__
     }
 }
 
-// 完整分块时，每个 warp 计算 16×16。行主序 W[N,K] 直接作为列主序 W^T[K,N]。
+// 完整分块时，每个 warp 计算 16×16。行主序 W[N,K] 直接作为列主序 W^T[K,N]
 template <bool Fused>
 __global__ void swiglu_wmma(const half* __restrict__ X, const half* __restrict__ W,
                             const half* __restrict__ Wup, Output<Fused>* __restrict__ C,
@@ -89,7 +86,7 @@ __global__ void swiglu_wmma(const half* __restrict__ X, const half* __restrict__
     }
 
     if constexpr (Fused) {
-        // 相同类型的累加器布局一致，在寄存器里做 SiLU 和乘法。每个 warp 独占一块共享内存。
+        // 相同类型的累加器布局一致，在寄存器里做 SiLU 和乘法。每个 warp 独占一块共享内存
         #pragma unroll
         for (int i = 0; i < sum.num_elements; ++i)
             sum.x[i] = swiglu(sum.x[i], up.x[i]);
@@ -104,8 +101,7 @@ __global__ void swiglu_wmma(const half* __restrict__ X, const half* __restrict__
 }
 
 template <bool Fused>
-inline void project(const half* X, const half* W, const half* Wup, Output<Fused>* C,
-                    int M, int N, int K, cudaStream_t stream) {
+inline void project(const half* X, const half* W, const half* Wup, Output<Fused>* C, int M, int N, int K, cudaStream_t stream) {
     const dim3 block(32, 4);
     if (M % 16 == 0 && N % 16 == 0 && K % 16 == 0) {
         const dim3 grid((N + 63) / 64, M / 16);
@@ -119,11 +115,10 @@ inline void project(const half* X, const half* W, const half* Wup, Output<Fused>
     }
 }
 
-// 调用方提供 cudaMalloc 分配的连续矩阵和 H 工作区，同一条流保证下投影读到完整的 H。
 inline void mlp(const half* X, const half* Wgate, const half* Wup, const half* Wdown,
                 half* H, float* Y, int M, int N, int K, cudaStream_t stream = nullptr) {
     project<true>(X, Wgate, Wup, H, M, N, K, stream);
     project<false>(H, Wdown, nullptr, Y, M, K, N, stream);
 }
 
-} // namespace v13
+} 
