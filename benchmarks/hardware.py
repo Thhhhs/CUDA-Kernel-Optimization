@@ -43,11 +43,12 @@ METRICS = {
 FIELDS=KEYS+list(METRICS)
 
 def load():
-    src=SOURCE if SOURCE.exists() else ROOT/'examples/hardware.csv'
-    with src.open(encoding='utf-8-sig',newline='') as f:
+    if not SOURCE.exists():
+        return []
+    with SOURCE.open(encoding='utf-8-sig',newline='') as f:
         reader=csv.DictReader(f)
         if set(reader.fieldnames or [])!=set(FIELDS):
-            raise ValueError('hardware.csv 表头不匹配，请参阅 examples/hardware.csv')
+            raise ValueError('hardware.csv 表头不匹配，请核对 hardware.py 中的 FIELDS')
         rows=list(reader)
     for row in rows:
         if any(row.get(k) is None for k in FIELDS) or None in row:

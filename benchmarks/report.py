@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """从 GEMM 程序追加的 CSV 里选取最后一行。只使用 Python 标准库。"""
-import argparse, shutil, subprocess, tempfile
+import argparse, subprocess, tempfile
 import hardware
 import mlp
 import sweep
@@ -165,8 +165,11 @@ def calc(g,a):
                 single_kib=4*bk*(bm+bn)/1024 if tiled and bk else None)
 
 def show_prof(profs):
+    links = '[历史计时汇总](summary.csv) · [硬件原始值](hardware.csv)'
+    if (HERE/'USAGE.md').exists():
+        links += ' · [读数说明](USAGE.md)'
     result=['# Nsight Compute 硬件实测','',
-            '[历史计时汇总](summary.csv) · [硬件原始值](hardware.csv) · [读数说明](USAGE.md)','',
+            links,'',
             '每个编号代表一次独立采集。空缺显示为 —，实测为零保留 0。硬件采集耗时不参与常规测速排名。','']
     if not profs:
         result+=['暂无硬件采集。']
@@ -328,17 +331,25 @@ def show_sweep(summary, mlps, output=HERE):
 
 
 def render(groups,profs,mlps,output=HERE,labels=None):
-    lines=['# GEMM 与 SwiGLU 性能记录','',
-           '[V12 与 V13 的尺寸测试](#v12-与-v13-的尺寸测试) · [复现方法](USAGE.md)','',
-           '[逐次计时](history.csv) · [汇总 CSV](summary.csv) · [Nsight Compute](hardware.md) · [实验笔记](profiling.md)','',
-           '![自写 Kernel 吞吐量与 cuBLAS 参照](throughput.svg)','',
-           '绿色条表示 Kernel，深色竖线表示 cuBLAS。各组独立缩放。只收录 PASS，— 表示未测、缺少基准或不适用。','']
+    lines=['# GEMM 与 SwiGLU 性能记录','']
     if output != HERE:
         lines[0] += ' · ' + output.name
-        if not (output/'USAGE.md').exists():
-            lines[2] = lines[2].replace(' · [复现方法](USAGE.md)', '')
-        if not (output/'profiling.md').exists():
-            lines[4] = lines[4].replace(' · [实验笔记](profiling.md)', '')
+    links = []
+    if mlps or any(a['version']=='V12' for _,data in groups for a in data):
+        links.append('[V12 与 V13 的尺寸测试](#v12-与-v13-的尺寸测试)')
+    if (output/'USAGE.md').exists():
+        links.append('[复现方法](USAGE.md)')
+    if links:
+        lines += [' · '.join(links),'']
+    files = '[逐次计时](history.csv) · [汇总 CSV](summary.csv) · [Nsight Compute](hardware.md)'
+    if (output/'profiling.md').exists():
+        files += ' · [实验笔记](profiling.md)'
+    lines += [files,'']
+    if groups or mlps:
+        lines += ['![自写 Kernel 吞吐量与 cuBLAS 参照](throughput.svg)','',
+                  '绿色条表示 Kernel，深色竖线表示 cuBLAS。各组独立缩放。只收录 PASS，— 表示未测、缺少基准或不适用。','']
+    else:
+        lines += ['暂无本地计时记录。使用 `python3 benchmarks/report.py V1 --csv <CSV 路径>` 导入 V1 的实测结果。','']
     summary=[]
     regular=[]
     for g,data in groups:
@@ -447,9 +458,7 @@ def main():
         if args.repeat is not None and (args.repeat<1 or args.ncu): p.error('重复次数需为正数，采集与计时分开进行')
         if args.size and (not all(v>0 for v in args.size) or not (args.ncu or args.repeat)): p.error('--size 配合 --repeat 或 --ncu 使用，三维均为正数')
         if args.repeat and not args.size: args.size=[1024]*3
-        if not HISTORY.exists(): shutil.copyfile(HERE/'examples/history.csv',HISTORY)
-        if not (HERE/'profiling.md').exists(): shutil.copyfile(HERE/'examples/notes.md',HERE/'profiling.md')
-        rows=read_rows(HISTORY,COLS)
+        rows=read_rows(HISTORY,COLS) if HISTORY.exists() else []
         profiles=hardware.load()
         swiglu=read_rows(SWIGLU,mlp.COLUMNS) if SWIGLU.exists() else []
         added=[]
@@ -492,13 +501,17 @@ def main():
                 added.append(row)
         groups=summarize(rows)
         mlps=mlp.summarize(swiglu)
-        if added:
+        if added or not HISTORY.exists():
             write_rows(HISTORY,added,COLS,append=True)
+        if added:
             print('新增 GEMM 计时记录',len(added))
         if added_mlp:
             write_rows(SWIGLU,added_mlp,mlp.COLUMNS,append=True)
             print('新增 MLP 计时记录',len(added_mlp))
         if args.ncu or not hardware.SOURCE.exists(): hardware.save(profiles)
+        notes = HERE/'profiling.md'
+        if not notes.exists():
+            notes.write_text('# Nsight Compute 与优化记录\n',encoding='utf-8')
         render(groups,profiles,mlps)
         print('已更新本地历史报告 benchmarks/history.md、汇总 CSV、性能图表和硬件报告。')
     except (OSError,ValueError,TypeError,csv.Error,subprocess.CalledProcessError) as err:
