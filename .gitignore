@@ -66,3 +66,24 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Editor settings
+.vscode/
+
+# Nsight Compute reports
+*.ncu-rep
+*.ncu-repz
+
+# Local benchmark executables
+/gemm
+/gemm_dispatch
+/swiglu
+
+# Temporary results at the repository root only
+/gemm_benchmarks.csv
+/gemm_results.csv
+/swiglu_benchmarks.csv
+
+# Python cache
+__pycache__/
+*.pyc
