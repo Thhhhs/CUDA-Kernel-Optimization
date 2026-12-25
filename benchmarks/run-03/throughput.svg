@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 936" width="1080" height="936" role="img">
+<title>GEMM benchmark results by version and configuration</title>
+<style>text{font-family:Arial, sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect width="1080" height="936" fill="#edf3f8" rx="16"/>
+<text x="28" y="42" font-size="26" font-weight="700" fill="#112d44" text-anchor="start">GEMM  /  Performance by configuration</text>
+<text x="29" y="69" font-size="16" font-weight="400" fill="#506981" text-anchor="start">Median kernel time   ·   Throughput in TFLOPS   ·   PASS only</text>
+<rect x="763" y="34" width="22" height="12" rx="4" fill="#007768"/>
+<text x="794" y="46" font-size="15" font-weight="700" fill="#007768" text-anchor="start">Kernel</text>
+<rect x="874" y="31" width="4" height="19" rx="0" fill="#112d44"/>
+<text x="887" y="46" font-size="15" font-weight="600" fill="#112d44" text-anchor="start">cuBLAS reference</text>
+<rect x="16" y="90" width="1048" height="419" rx="10" fill="white"/>
+<text x="35" y="121" font-size="19" font-weight="700" fill="#112d44" text-anchor="start">run-03   /   FP32   /   1024 × 1024 × 1024</text>
+<text x="1040" y="120" font-size="15" font-weight="400" fill="#506981" text-anchor="end">NVIDIA GeForce RTX 4060 Laptop GPU</text>
+<text x="35" y="152" font-size="13" font-weight="700" fill="#506981" text-anchor="start">VERSION</text>
+<text x="120" y="152" font-size="13" font-weight="700" fill="#506981" text-anchor="start">IMPLEMENTATION</text>
+<text x="496" y="152" font-size="13" font-weight="700" fill="#506981" text-anchor="end">TIME (ms)</text>
+<text x="524" y="152" font-size="13" font-weight="700" fill="#506981" text-anchor="start">THROUGHPUT</text>
+<text x="908" y="152" font-size="13" font-weight="700" fill="#506981" text-anchor="end">TFLOPS</text>
+<text x="1040" y="152" font-size="13" font-weight="700" fill="#506981" text-anchor="end">vs cuBLAS</text>
+<text x="35" y="186" font-size="14" font-weight="700" fill="#112d44" text-anchor="start">V1</text>
+<text x="120" y="186" font-size="15" font-weight="400" fill="#506981" text-anchor="start">Naive</text>
+<text x="496" y="186" font-size="16" font-weight="600" fill="#112d44" text-anchor="end">2.403379</text>
+<rect x="524" y="173" width="287" height="16" rx="4" fill="#e5edf3"/>
+<rect x="524" y="173" width="28.98063326547402" height="16" rx="4" fill="#007768"/>
+<rect x="779.3693319632397" y="169" width="3" height="24" rx="0" fill="#112d44"/>
+<text x="908" y="186" font-size="17" font-weight="700" fill="#007768" text-anchor="end">0.894</text>
+<text x="1040" y="186" font-size="17" font-weight="700" fill="#112d44" text-anchor="end">11.28%</text>
+<text x="35" y="236" font-size="14" font-weight="700" fill="#112d44" text-anchor="start">V2</text>
+<text x="120" y="236" font-size="15" font-weight="400" fill="#506981" text-anchor="start">Block tiling</text>
+<text x="496" y="236" font-size="16" font-weight="600" fill="#112d44" text-anchor="end">0.446566</text>
+<rect x="524" y="223" width="287" height="16" rx="4" fill="#e5edf3"/>
+<rect x="524" y="223" width="155.9711031681737" height="16" rx="4" fill="#007768"/>
+<rect x="809.5" y="219" width="3" height="24" rx="0" fill="#112d44"/>
+<text x="908" y="236" font-size="17" font-weight="700" fill="#007768" text-anchor="end">4.809</text>
+<text x="1040" y="236" font-size="17" font-weight="700" fill="#112d44" text-anchor="end">54.35%</text>
+<text x="35" y="286" font-size="14" font-weight="700" fill="#112d44" text-anchor="start">V3</text>
+<text x="120" y="286" font-size="15" font-weight="400" fill="#506981" text-anchor="start">Warp and thread tiling</text>
+<text x="496" y="286" font-size="16" font-weight="600" fill="#112d44" text-anchor="end">0.396339</text>
+<rect x="524" y="273" width="287" height="16" rx="4" fill="#e5edf3"/>
+<rect x="524" y="273" width="175.73697557092447" height="16" rx="4" fill="#007768"/>
+<rect x="808.4142414169924" y="269" width="3" height="24" rx="0" fill="#112d44"/>
+<text x="908" y="286" font-size="17" font-weight="700" fill="#007768" text-anchor="end">5.418</text>
+<text x="1040" y="286" font-size="17" font-weight="700" fill="#112d44" text-anchor="end">61.46%</text>
+<text x="35" y="336" font-size="14" font-weight="700" fill="#112d44" text-anchor="start">V4</text>
+<text x="120" y="336" font-size="15" font-weight="400" fill="#506981" text-anchor="start">Vector loads (float4)</text>
+<text x="496" y="336" font-size="16" font-weight="600" fill="#112d44" text-anchor="end">0.347030</text>
+<rect x="524" y="323" width="287" height="16" rx="4" fill="#e5edf3"/>
+<rect x="524" y="323" width="200.7070631312171" height="16" rx="4" fill="#007768"/>
+<rect x="807.9343145899786" y="319" width="3" height="24" rx="0" fill="#112d44"/>
+<text x="908" y="336" font-size="17" font-weight="700" fill="#007768" text-anchor="end">6.188</text>
+<text x="1040" y="336" font-size="17" font-weight="700" fill="#112d44" text-anchor="end">70.32%</text>
+<text x="35" y="386" font-size="14" font-weight="700" fill="#112d44" text-anchor="start">V5</text>
+<text x="120" y="386" font-size="15" font-weight="400" fill="#506981" text-anchor="start">Shared memory padding</text>
+<text x="496" y="386" font-size="16" font-weight="600" fill="#112d44" text-anchor="end">0.296960</text>
+<rect x="524" y="373" width="287" height="16" rx="4" fill="#e5edf3"/>
+<rect x="524" y="373" width="234.54826755584392" height="16" rx="4" fill="#007768"/>
+<rect x="778.9818941320234" y="369" width="3" height="24" rx="0" fill="#112d44"/>
+<text x="908" y="386" font-size="17" font-weight="700" fill="#007768" text-anchor="end">7.232</text>
+<text x="1040" y="386" font-size="17" font-weight="700" fill="#112d44" text-anchor="end">91.45%</text>
+<text x="35" y="436" font-size="14" font-weight="700" fill="#112d44" text-anchor="start">V6</text>
+<text x="120" y="436" font-size="15" font-weight="400" fill="#506981" text-anchor="start">Double buffering</text>
+<text x="496" y="436" font-size="16" font-weight="600" fill="#112d44" text-anchor="end">0.243302</text>
+<rect x="524" y="423" width="287" height="16" rx="4" fill="#e5edf3"/>
+<rect x="524" y="423" width="286.2752469602713" height="16" rx="4" fill="#007768"/>
+<rect x="779.3693319632397" y="419" width="3" height="24" rx="0" fill="#112d44"/>
+<text x="908" y="436" font-size="17" font-weight="700" fill="#007768" text-anchor="end">8.826</text>
+<text x="1040" y="436" font-size="17" font-weight="700" fill="#112d44" text-anchor="end">111.45%</text>
+<rect x="31" y="459" width="1017" height="39" rx="5" fill="#e5f5f1"/>
+<text x="44" y="484" font-size="15" font-weight="600" fill="#007768" text-anchor="start">Fastest in group: V6      /      8.826 TFLOPS      /      Paired cuBLAS medians: 242.69 – 271.56 µs</text>
+<rect x="16" y="527" width="1048" height="369" rx="10" fill="white"/>
+<text x="35" y="558" font-size="19" font-weight="700" fill="#112d44" text-anchor="start">run-03   /   FP16+FP32   /   1024 × 1024 × 1024</text>
+<text x="1040" y="557" font-size="15" font-weight="400" fill="#506981" text-anchor="end">NVIDIA GeForce RTX 4060 Laptop GPU</text>
+<text x="35" y="589" font-size="13" font-weight="700" fill="#506981" text-anchor="start">VERSION</text>
+<text x="120" y="589" font-size="13" font-weight="700" fill="#506981" text-anchor="start">IMPLEMENTATION</text>
+<text x="496" y="589" font-size="13" font-weight="700" fill="#506981" text-anchor="end">TIME (ms)</text>
+<text x="524" y="589" font-size="13" font-weight="700" fill="#506981" text-anchor="start">THROUGHPUT</text>
+<text x="908" y="589" font-size="13" font-weight="700" fill="#506981" text-anchor="end">TFLOPS</text>
+<text x="1040" y="589" font-size="13" font-weight="700" fill="#506981" text-anchor="end">vs cuBLAS</text>
+<text x="35" y="623" font-size="14" font-weight="700" fill="#112d44" text-anchor="start">V7</text>
+<text x="120" y="623" font-size="15" font-weight="400" fill="#506981" text-anchor="start">WMMA</text>
+<text x="496" y="623" font-size="16" font-weight="600" fill="#112d44" text-anchor="end">0.101155</text>
+<rect x="524" y="610" width="287" height="16" rx="4" fill="#e5edf3"/>
+<rect x="524" y="610" width="259.44487987476384" height="16" rx="4" fill="#007768"/>
+<rect x="809.5" y="606" width="3" height="24" rx="0" fill="#112d44"/>
+<text x="908" y="623" font-size="17" font-weight="700" fill="#007768" text-anchor="end">21.230</text>
+<text x="1040" y="623" font-size="17" font-weight="700" fill="#112d44" text-anchor="end">90.40%</text>
+<text x="35" y="673" font-size="14" font-weight="700" fill="#112d44" text-anchor="start">V8</text>
+<text x="120" y="673" font-size="15" font-weight="400" fill="#506981" text-anchor="start">PTX MMA + ldmatrix</text>
+<text x="496" y="673" font-size="16" font-weight="600" fill="#112d44" text-anchor="end">0.113869</text>
+<rect x="524" y="660" width="287" height="16" rx="4" fill="#e5edf3"/>
+<rect x="524" y="660" width="230.47752174053002" height="16" rx="4" fill="#007768"/>
+<rect x="808.858654336023" y="656" width="3" height="24" rx="0" fill="#112d44"/>
+<text x="908" y="673" font-size="17" font-weight="700" fill="#007768" text-anchor="end">18.859</text>
+<text x="1040" y="673" font-size="17" font-weight="700" fill="#112d44" text-anchor="end">80.49%</text>
+<text x="35" y="723" font-size="14" font-weight="700" fill="#112d44" text-anchor="start">V9</text>
+<text x="120" y="723" font-size="15" font-weight="400" fill="#506981" text-anchor="start">WMMA + cp.async</text>
+<text x="496" y="723" font-size="16" font-weight="600" fill="#112d44" text-anchor="end">0.103526</text>
+<rect x="524" y="710" width="287" height="16" rx="4" fill="#e5edf3"/>
+<rect x="524" y="710" width="253.50246613217786" height="16" rx="4" fill="#007768"/>
+<rect x="808.858654336023" y="706" width="3" height="24" rx="0" fill="#112d44"/>
+<text x="908" y="723" font-size="17" font-weight="700" fill="#007768" text-anchor="end">20.743</text>
+<text x="1040" y="723" font-size="17" font-weight="700" fill="#112d44" text-anchor="end">88.53%</text>
+<text x="35" y="773" font-size="14" font-weight="700" fill="#112d44" text-anchor="start">V10</text>
+<text x="120" y="773" font-size="15" font-weight="400" fill="#506981" text-anchor="start">XOR swizzle + 3 stages</text>
+<text x="496" y="773" font-size="16" font-weight="600" fill="#112d44" text-anchor="end">0.094822</text>
+<rect x="524" y="760" width="287" height="16" rx="4" fill="#e5edf3"/>
+<rect x="524" y="760" width="276.77213259582726" height="16" rx="4" fill="#007768"/>
+<rect x="806.4789428775081" y="756" width="3" height="24" rx="0" fill="#112d44"/>
+<text x="908" y="773" font-size="17" font-weight="700" fill="#007768" text-anchor="end">22.647</text>
+<text x="1040" y="773" font-size="17" font-weight="700" fill="#112d44" text-anchor="end">97.46%</text>
+<text x="35" y="823" font-size="14" font-weight="700" fill="#112d44" text-anchor="start">V11</text>
+<text x="120" y="823" font-size="15" font-weight="400" fill="#506981" text-anchor="start">CuTe</text>
+<text x="496" y="823" font-size="16" font-weight="600" fill="#112d44" text-anchor="end">0.116992</text>
+<rect x="524" y="810" width="287" height="16" rx="4" fill="#e5edf3"/>
+<rect x="524" y="810" width="224.3247299634089" height="16" rx="4" fill="#007768"/>
+<rect x="808.5390551935554" y="806" width="3" height="24" rx="0" fill="#112d44"/>
+<text x="908" y="823" font-size="17" font-weight="700" fill="#007768" text-anchor="end">18.356</text>
+<text x="1040" y="823" font-size="17" font-weight="700" fill="#112d44" text-anchor="end">78.42%</text>
+<rect x="31" y="846" width="1017" height="39" rx="5" fill="#e5f5f1"/>
+<text x="44" y="871" font-size="15" font-weight="600" fill="#007768" text-anchor="start">Fastest in group: V10      /      22.647 TFLOPS      /      Paired cuBLAS medians: 91.44 – 92.42 µs</text>
+</svg>

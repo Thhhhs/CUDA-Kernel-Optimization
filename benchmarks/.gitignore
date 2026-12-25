@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+
+# Local reports and inputs from experiments before run-03
+/history.md
+/USAGE.md
+/examples/
+/hardware.csv
+/hardware.md
+/history.csv
+/profiling.md
+/speedup-run-02.svg
+/summary.csv
+/swiglu_history.csv
+/swiglu_summary.csv
+/throughput.svg

@@ -55,7 +55,7 @@ cd build/experiments
 ./V13 1 4096 1024
 ```
 
-程序输出实现耗时、对照耗时、误差和 `PASS` 或 `FAIL`。仅复现 V12 或 V13 时可直接使用 [nvcc 编译命令](benchmarks/USAGE.md#v12-与-v13-批量测试)，无需 CUTLASS。完整批次的编译、计时和采集命令见[复现说明](benchmarks/run-03/USAGE.md)。
+程序输出实现耗时、对照耗时、误差和 `PASS` 或 `FAIL`。仅复现 V12 或 V13 时可直接使用 [nvcc 编译命令](benchmarks/run-03/USAGE.md#单独编译-v12-和-v13)，无需 CUTLASS。完整批次的编译、计时和采集命令见[复现说明](benchmarks/run-03/USAGE.md)。
 
 ## 1. 方阵 GEMM 的优化过程
 
@@ -88,9 +88,6 @@ cd build/experiments
 - **尺寸限制**　V4–V6 的默认分块要求 M、N 为 128 的倍数且 K 为 8 的倍数。V7–V11 的测试入口要求 M、N 为 128 的倍数且 K 为 16 的倍数。需要处理尾块时可参考 V12、V13。
 - **波动与误差**　小尺寸对运行环境更敏感。例如 V12 单行向量化测试的 5 次耗时在 13.98–32.92 µs 之间。汇总表保留耗时范围、变异系数和最大绝对误差。
 
-| 批次 | 实验记录 |
-| --- | --- |
-| [run-03 统一重测](benchmarks/run-03/) | [GEMM 汇总](benchmarks/run-03/summary.csv) · [MLP 汇总](benchmarks/run-03/swiglu_summary.csv) · [硬件指标](benchmarks/run-03/hardware.csv) · [原始计时](benchmarks/run-03/raw/) |
-| [历史实验](benchmarks/README.md) | 保留 run-01、run-02 和早期 V13 单次记录，单独统计 |
+[run-03 统一重测](benchmarks/run-03/README.md) · [GEMM 汇总](benchmarks/run-03/summary.csv) · [MLP 汇总](benchmarks/run-03/swiglu_summary.csv) · [硬件指标](benchmarks/run-03/hardware.csv) · [原始计时](benchmarks/run-03/raw/)
 
 [MIT License](LICENSE)
