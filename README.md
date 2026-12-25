@@ -63,6 +63,8 @@ cd build/experiments
 
 ![V1 至 V11 在 1024 方阵上的吞吐量、耗时与配对 cuBLAS 结果](benchmarks/run-03/throughput.svg)
 
+**为什么 V9 加了 `cp.async`，反而比 V7 慢？** 两版都用 WMMA 计算。V9 在计算当前分块时预取下一块，减少了访存等待，但每轮还要切换缓冲区、计算地址并检查下一块是否存在。实测每个 warp 执行的矩阵乘加指令数相同，总指令数却从 2,601 增至 4,133。额外开销可能抵消了预取收益。此时 V9 耗时 103.53 µs，比 V7 的 101.16 µs 多 2.34%，仍比 V8 少 9.08%。[查看指令与停顿对照](benchmarks/run-03/profiling.md#v9-为什么比-v7-慢)
+
 | 源码 | 主要变化 | 本轮观测 |
 | --- | --- | --- |
 | [V1](kernels/sgemm_v1_native.cu) → [V2](kernels/sgemm_v2_block_tiling.cu) → [V3](kernels/sgemm_v3_thread_tiling.cu) | 从逐元素计算到共享内存分块，再调整 warp 内线程与输出的映射 | 吞吐量从 0.89 提升至 5.42 TFLOPS |
