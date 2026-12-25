@@ -96,7 +96,7 @@ struct Launch {
 
 // 在 CPU 端选择一次，计时循环直接启动选好的 kernel
 // 输入来自 cudaMalloc，N 是 8 的倍数时 B 的每一行都保持 16 B 对齐
-inline v12::Launch gemm_small_m(int M, int N, int K) {
+inline v12::Launch gemm_dispatch(int M, int N, int K) {
     using namespace v12;
     if (M == 1) {
         if (K < 32)
